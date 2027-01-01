@@ -1,6 +1,7 @@
 # Soya
 
-Odatlar yo'li: 1-daraja, 63 kun, kuniga 4 ta kichik odat.
+Odatlar yo'li: 1-daraja, 63 kun, kuniga 4 ta odat. Sayt: https://soya-odatlar.web.app
 
-- `index.html`: butun sayt. Yuqorisidagi `FIREBASE` bo'sh bo'lsa, sinov rejimida ishlaydi.
-- `firestore.rules`: Firebase, Firestore Database, Rules oynasiga qo'yiladi.
+- `public/index.html`: butun sayt. Ichidagi `FIREBASE` bo'sh bo'lsa, sinov rejimida ishlaydi.
+- `firebase.json`, `.firebaserc`: Firebase Hosting sozlamasi. Chiqarish: `firebase deploy --only hosting`.
+- `firestore.rules`: bazaning himoya qoidalari (Firebase, Firestore Database, Rules).
