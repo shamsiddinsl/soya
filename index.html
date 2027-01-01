@@ -72,8 +72,9 @@ dialog form{display:flex;flex-direction:column;gap:16px}@media(min-width:640px){
 <script>
 /* ============ SOZLAMA ============
    Firebase loyihangizdagi firebaseConfig qiymatlarini shu yerga qo'ying.
-   Bo'sh tursa, sayt sinov rejimida ishlaydi: ma'lumot faqat shu brauzerda saqlanadi. */
-const FIREBASE = { apiKey: "", authDomain: "", projectId: "", appId: "" };
+   Bo'sh tursa, sayt sinov rejimida ishlaydi: ma'lumot faqat shu brauzerda saqlanadi.
+   apiKey maxfiy emas, u saytda baribir ko'rinadi. Ma'lumotni firestore.rules himoya qiladi. */
+const FIREBASE = { apiKey: "AIzaSyDy7O0BUnz8CABKVqADiCUuIU5zwdbGx2M", authDomain: "soya-odatlar.firebaseapp.com", projectId: "soya-odatlar", appId: "1:592614628279:web:85c14af5a7f06174432632" };
 
 {
 const CLOUD = !!FIREBASE.apiKey, FBV = '10.14.1', KEY = 'soya-v1';
