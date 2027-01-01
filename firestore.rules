@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Shaxsiy ma'lumot: faqat egasi o'qiydi va yozadi
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Jamoa ro'yxati: kirgan odam o'qiydi, faqat egasi o'z qatorini yozadi
+    match /board/{uid} {
+      allow read: if request.auth != null;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'start', 'day', 's', 'done', 'of'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.start is string && request.resource.data.start.size() == 10
+        && request.resource.data.day is string && request.resource.data.day.size() == 10
+        && request.resource.data.s is list && request.resource.data.s.size() == 4
+        && request.resource.data.done is int
+        && request.resource.data.of is int;
+    }
+  }
+}

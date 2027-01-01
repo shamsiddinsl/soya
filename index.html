@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Soya odatlar yo'li</title>
+<meta name="claude:search" content="Habit tracker web app in Uzbek for a 63-day first level of four small daily habits. A person marks wake-up, a three-task plan, one chosen habit and an evening note, and sees a sundial of 21 days, spare days, points, weekly report and levels. Marigold and aubergine look. Also known as: 21-day habit challenge, streak tracker.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--sun:#FFC42E;--pale:#FFE7A8;--shade:#DB9200;--ink:#2B1838;--ink2:#5A3A68;--mute:#6B5E73;--line:#E9E4EC;--red:#B3261E}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:#fff;color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;display:flex;flex-direction:column}
+h1,h2,h3,p,ul,ol{margin:0}h1{font-size:40px;line-height:1.05;font-weight:800;letter-spacing:-.02em}h2{font-size:20px;line-height:1.25;font-weight:700}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink2);outline-offset:2px}
+#view{flex:1;overflow-y:auto;overflow-x:hidden}
+.hero{background:var(--sun);padding:24px max(20px,5vw) 22px;display:flex;flex-direction:column;gap:12px}
+.body{padding:22px max(20px,5vw) 32px;display:flex;flex-direction:column;gap:24px}
+.in{width:100%;max-width:520px;margin-inline:auto}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.small{font-size:14px;color:var(--mute)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:10px 18px;border:0;border-radius:14px;background:var(--ink);color:#fff;font-weight:700;text-decoration:none}
+.btn.sun{background:var(--sun);color:var(--ink)}.btn.ghost{background:none;border:2px solid var(--ink);color:var(--ink)}
+.link{border:0;background:none;padding:10px 0;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-align:start}
+.card{background:var(--ink);color:#fff;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+@media(min-width:860px){.split{display:grid;grid-template-columns:5fr 7fr;min-height:100%}.hero{padding:40px 48px}.hero .in{max-width:420px}.body{padding:40px 48px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.habit{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tick{flex:none;width:48px;height:48px;border-radius:50%;border:2.5px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;padding:0}
+.tick[data-s="2"]{background:var(--ink)}.tick[data-s="1"]{background:linear-gradient(90deg,var(--ink) 50%,#fff 50%)}
+.habit b{display:block;font-size:17px;font-weight:600;line-height:1.25}.habit .t{flex:1}
+.mini{flex:none;min-height:44px;padding:6px 12px;border:1.5px solid #B9ADC0;border-radius:22px;background:#fff;font-size:14px;font-weight:600}
+.mini[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tasks{list-style:none;padding:0 0 10px 62px;display:flex;flex-direction:column}
+.tasks label{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:10px 0;overflow-wrap:anywhere}
+input[type=checkbox],input[type=radio]{accent-color:var(--ink);width:20px;height:20px;flex:none;margin:2px 0 0}
+.strip{display:grid;grid-template-columns:repeat(21,minmax(0,1fr));gap:3px}.strip i{height:20px;border-radius:3px;background:#F1EDF3}
+.strip i.f{background:var(--ink)}.strip i.s{background:linear-gradient(0deg,var(--ink) 55%,#B9ADC0 55%)}.strip i.m{background:var(--sun);border:2px solid var(--ink)}
+.slab{padding:12px 14px;border-radius:4px;background:var(--pale)}.slab b{font-size:16px}.slab p{font-size:14px;line-height:1.4}
+.bar{height:10px;border-radius:5px;background:#5A4568;overflow:hidden}.bar i{display:block;height:100%;background:var(--sun)}
+.field{display:flex;flex-direction:column;gap:8px}.field>span,.lab{font-weight:600}
+.field input,.field textarea{width:100%;min-height:50px;padding:12px 14px;border:2px solid #B9ADC0;border-radius:12px;background:#fff}
+.field input:focus,.field textarea:focus{border-color:var(--ink);outline:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:44px;padding:8px 14px;border:1.5px solid #B9ADC0;border-radius:22px;background:#fff;font-size:15px}
+.opt{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:8px 0}
+.rate{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.rate button{min-height:44px;border:1.5px solid #8B7599;border-radius:10px;background:none;color:#fff;font-weight:700}
+.rate button[aria-pressed=true]{background:var(--sun);color:var(--ink);border-color:var(--sun)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.nums b{display:block;font-size:30px;line-height:1.1;font-weight:800}
+.rules{padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.mate{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.mate .n{flex:1;font-weight:600;overflow-wrap:anywhere}
+.dots{display:flex;gap:4px}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}.dots i.f{background:var(--ink)}
+.demo{background:var(--ink);color:#fff;padding:6px max(20px,5vw);display:flex;justify-content:space-between;align-items:center;font-size:14px}.demo button{color:var(--sun)}
+nav{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);background:#fff;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{min-height:64px;padding:8px 0;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:500;color:var(--mute)}
+nav button[aria-current]{color:var(--ink);font-weight:700}nav button[aria-current] svg{fill:var(--sun)}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+dialog{width:min(100%,520px);max-width:none;max-height:92%;margin:auto auto 0;border:0;border-radius:22px 22px 0 0;padding:24px 20px 28px;color:var(--ink);overflow-y:auto}dialog::backdrop{background:#2b1838b3}
+dialog form{display:flex;flex-direction:column;gap:16px}@media(min-width:640px){dialog{margin:auto;border-radius:22px}}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:12px 18px;font-size:15px;max-width:88vw}
+.err{color:var(--red);font-weight:600;font-size:15px}
+</style>
+<div id="top"></div>
+<main id="view"><div class="hero"><div class="in"><h1>Soya</h1><p>63 kun, kuniga 4 ta kichik odat. Sahifa ochilmoqda.</p></div></div></main>
+<nav id="nav" aria-label="Bo'limlar" hidden></nav>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+/* ============ SOZLAMA ============
+   Firebase loyihangizdagi firebaseConfig qiymatlarini shu yerga qo'ying.
+   Bo'sh tursa, sayt sinov rejimida ishlaydi: ma'lumot faqat shu brauzerda saqlanadi. */
+const FIREBASE = { apiKey: "", authDomain: "", projectId: "", appId: "" };
+
+{
+const CLOUD = !!FIREBASE.apiKey, FBV = '10.14.1', KEY = 'soya-v1';
+const CYC = 21, NEED = 17, SPARE = CYC - NEED, LEVEL = 3;
+const H = ['w', 'p', 'o', 'n'];
+const MON = ['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'];
+const WD = ['Yakshanba','Dushanba','Seshanba','Chorshanba','Payshanba','Juma','Shanba'];
+const LEVELS = [['Poydevor',"Bir vaqtda turish, 3 ta ish rejasi, kun sarhisobi va o'zingiz tanlagan odat"],['Tartib','Vaqtida yotish, yotishdan oldin 30 daqiqa telefonsiz, 10 bet kitob'],['Quvvat','Haftada 3 marta sport, vaqtida ovqat'],['Diqqat','1 soat telefonsiz ish, 5 daqiqa sukut'],['Iroda','Qiyin ish birinchi, xarajat yozuvi'],['Shaxsiyat','Boshqalarga foyda']];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---- sana ---- */
+const pad = (n) => String(n).padStart(2, '0');
+const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const utc = (k) => { const [y, m, d] = k.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+const addDays = (k, n) => new Date(utc(k) + n * 864e5).toISOString().slice(0, 10); // k UTC deb hisoblangan, mahalliy vaqtga ta'sir qilmaydi
+const today = () => keyOf(new Date());
+const nice = (k) => { const d = new Date(utc(k)); return `${d.getUTCDate()}-${MON[d.getUTCMonth()]}`; };
+const week = (k) => WD[new Date(utc(k)).getUTCDay()];
+
+/* ---- holat ---- */
+let P = null, demo = false, tab = 'bugun', viewY = false, cycSel = 0, rateTmp = {}, board = null, boardAt = 0;
+let db = null, auth = null, user = null, unsub = null, ready = !CLOUD, authMode = 'new', msg = '';
+
+const words = (s) => (String(s || '').trim().match(/\S+/g) || []).length;
+function st(day, h) {
+  if (!day) return 0;
+  if (h === 'p') { const n = (day.p || []).filter((x) => String(x).trim()).length; return n >= 3 ? 2 : n ? 1 : 0; }
+  if (h === 'n') { const n = words(day.n); return n >= 3 ? 2 : n ? 1 : 0; }
+  return day[h] || 0;
+}
+const dnum = (k) => Math.round((utc(k) - utc(P.start)) / 864e5) + 1;
+const cur = () => dnum(today());
+const dayAt = (n) => P.days[addDays(P.start, n - 1)];
+const closed = (n) => n < cur() - 1 || (n === cur() - 1 && new Date().getHours() >= 12);
+const cycOf = (n) => Math.max(1, Math.ceil(n / CYC));
+function cyc(c) {
+  const from = (c - 1) * CYC + 1, out = {};
+  let of = 0;
+  for (let n = from; n < from + CYC; n++) if (n <= cur() && closed(n)) of++;
+  for (const h of H) {
+    let done = 0, miss = 0; const cells = [];
+    for (let n = from; n < from + CYC; n++) {
+      const s = n <= cur() ? st(dayAt(n), h) : 0;
+      if (s) done++; else if (n <= cur() && closed(n)) miss++;
+      cells.push(s === 2 ? 'f' : s === 1 ? 's' : n <= cur() && closed(n) ? 'm' : '');
+    }
+    out[h] = { done, miss, left: Math.max(0, SPARE - miss), cells };
+  }
+  return { ...out, of, over: of === CYC };
+}
+function totals() {
+  let ball = 0, full = 0, done = 0, of = 0;
+  for (let n = 1; n <= Math.max(0, cur()); n++) {
+    const c = H.filter((h) => st(dayAt(n), h)).length;
+    ball += c * 10 + (c === 4 ? 10 : 0); if (c === 4) full++;
+    if (closed(n)) { of += 4; done += c; }
+  }
+  return { ball, full, done, of };
+}
+const passedC = (c) => { const r = cyc(c); return r.over && H.every((h) => r[h].done >= NEED); };
+function passed() { for (let c = LEVEL; c * CYC < cur() + 1; c++) if (passedC(c)) return c; return 0; }
+const names = () => [`${P.wake} da turish`, '3 ta ish rejasi', P.own.name, 'Kun sarhisobi'];
+
+/* ---- saqlash ---- */
+function readLocal() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
+function save(key) {
+  if (demo) return;
+  if (!CLOUD) { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch { toast("Brauzer saqlashga ruxsat bermadi. Yozuvlar sahifa yopilguncha turadi."); } return; }
+  const ref = db.doc('users/' + user.uid), fail = () => toast("Saqlanmadi. Internetni tekshirib, qayta belgilang.");
+  (key ? ref.set({ days: { [key]: P.days[key] } }, { merge: true }) : ref.set(P)).catch(fail);
+  pushBoard().catch(() => {});
+}
+function pushBoard() {
+  const ref = db.doc('board/' + user.uid);
+  if (!P.share) return ref.delete();
+  const t = totals();
+  return ref.set({ name: P.name.slice(0, 40), start: P.start, day: today(), s: H.map((h) => st(P.days[today()], h)), done: t.done, of: t.of });
+}
+function dayFor(k) { const d = P.days[k] || {}; return { w: d.w || 0, o: d.o || 0, p: d.p || ['', '', ''], pd: d.pd || [false, false, false], n: d.n || '' }; }
+function setDay(k, patch) { P.days[k] = { ...dayFor(k), ...patch }; save(k); render(); }
+
+/* ---- rasm: quyosh soati ---- */
+function dial(n, marks) {
+  const A = (i) => Math.PI + (i * 9 * Math.PI) / 180, R = 142, cx = 171, cy = 160;
+  let s = '<clipPath id="hz"><path d="M0 0H342V164H0Z"/></clipPath><path d="M13 164A158 158 0 0 1 329 164Z" fill="#FFD566"/>';
+  if (n) {
+    const a = A(n - 1), c = Math.cos(a), q = Math.sin(a), x = cx + 126 * c, y = cy + 126 * q;
+    s += `<path clip-path="url(#hz)" d="M${cx - q * 11} ${cy + c * 11}L${x - q * 4} ${y + c * 4}L${x + q * 4} ${y - c * 4}L${cx + q * 11} ${cy - c * 11}Z" fill="#DB9200"/>`;
+  }
+  for (let i = 0; i < CYC; i++) {
+    const x = (cx + R * Math.cos(A(i))).toFixed(1), y = (cy - 4 + R * Math.sin(A(i))).toFixed(1), m = marks[i], now = i === n - 1;
+    const r = now ? 10 : m === 4 ? 7 : m > 0 ? 6 : 5;
+    s += `<circle cx="${x}" cy="${y}" r="${r}" stroke-width="2.5" stroke="${m == null && !now ? '#B87A00' : '#2B1838'}" fill="${m === 4 ? '#2B1838' : now ? '#fff' : m === 0 ? '#FFE7A8' : '#FFC42E'}"/>`;
+  }
+  return `<svg viewBox="0 0 342 168" width="100%" role="img" aria-label="21 kunlik quyosh soati${n ? `, soya ${n}-kunda` : ''}">${s}<path d="M160 164L171 112L182 164Z" fill="#2B1838"/><path d="M171 112L182 164H174Z" fill="#5A3A68"/><path d="M5 165H337" stroke="#2B1838" stroke-width="3" stroke-linecap="round"/></svg>`;
+}
+const CHECK = '<svg width="24" height="24" viewBox="0 0 22 22" fill="none" stroke="#FFC42E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12L9 17L18 6"/></svg>';
+const view = (hero, body) => `<div class="split"><div class="hero"><div class="in" style="display:flex;flex-direction:column;gap:12px">${hero}</div></div><div class="body"><div class="in" style="display:flex;flex-direction:column;gap:24px">${body}</div></div></div>`;
+
+/* ---- Bugun ---- */
+function vBugun() {
+  const c = cur(), t = totals();
+  if (c < 1) {
+    const [h, m] = P.wake.split(':').map(Number), bed = `${pad((h + 17) % 24)}:${pad(m)}`;
+    return view(`<div class="row"><b>${week(today())}, ${nice(today())}</b></div>${dial(0, [])}<h1>${1 - c} kundan keyin boshlanadi</h1><p>${week(P.start)}, ${nice(P.start)}. Ungacha uchta tayyorgarlik yetadi.</p>`,
+      `<h2>Boshlanishdan oldin</h2><ol class="rules"><li>Uyg'otkichni ${esc(P.wake)} ga qo'ying va telefonni yotoqdan uzoqroqqa oling.</li><li>Kech bilan ${bed} da yoting, shunda 7 soat uyqu chiqadi.</li><li>"${esc(P.own.cue)}: ${esc(P.own.name)}" uchun kerakli narsani ko'rinadigan joyga qo'ying.</li></ol><button class="btn ghost" data-a="go|profil">Odat yoki vaqtni o'zgartirish</button>`);
+  }
+  const yOk = c > 1 && !closed(c - 1), yMiss = yOk ? H.filter((h) => !st(dayAt(c - 1), h)).length : 0;
+  if (!yOk) viewY = false;
+  const n = viewY ? c - 1 : c, k = addDays(P.start, n - 1), d = dayFor(k), ci = cycOf(c), base = (ci - 1) * CYC;
+  const marks = Array.from({ length: CYC }, (_, i) => { const x = base + i + 1; return x > c ? null : x === c ? (H.filter((h) => st(dayAt(x), h)).length || null) : H.filter((h) => st(dayAt(x), h)).length; });
+  const nm = names(), cnt = H.filter((h) => st(d, h)).length;
+  const cue = { w: ["±30 daqiqa ichida", "±60 daqiqa ichida"], o: [P.own.cue, P.own.small] };
+  const item = (h, i) => {
+    const s = st(d, h), sheet = h === 'p' || h === 'n';
+    const sub = sheet ? (h === 'p' ? (s ? `${d.p.filter((x) => x.trim()).length} ta ish yozildi` : "Birinchi ishdan oldin, 2 daqiqa") : s ? `"${d.n}"` : 'Yotishdan oldin, 1 gap') : s === 1 ? `Kichik varianti: ${cue[h][1]}` : cue[h][0];
+    const act = sheet ? `sheet|${h}|${k}` : `mark|${h}|${k}`;
+    return `<div class="habit"><button class="tick" id="t-${h}" data-s="${s}" data-a="${act}" aria-pressed="${!!s}" aria-label="${esc(nm[i])}: ${s === 2 ? "to'liq" : s ? 'kichik varianti' : 'belgilanmagan'}">${s === 2 ? CHECK : ''}</button><div class="t"><b>${esc(nm[i])}</b><span class="small" style="overflow-wrap:anywhere">${esc(sub)}</span></div>${sheet ? `<button class="mini" id="e-${h}" data-a="${act}">${s ? "O'zgartirish" : 'Yozish'}</button>` : `<button class="mini" id="m-${h}" data-a="small|${h}|${k}" aria-pressed="${s === 1}">Kichik</button>`}</div>` +
+      (h === 'p' && s ? `<ul class="tasks">${d.p.map((x, j) => x.trim() ? `<li><label><input type="checkbox" id="pd-${j}" data-pd="${j}" data-k="${k}" ${d.pd[j] ? 'checked' : ''}><span>${esc(x)}</span></label></li>` : '').join('')}</ul>` : '');
+  };
+  let cards = '';
+  const pc = passed();
+  if (pc) cards += `<div class="card"><h2>1-daraja yakunlandi</h2><p>${pc}-aylanada to'rtta odatning har biri kamida ${NEED} kun bajarildi. 2-daraja ochilguncha shu odatlarni davom ettiring.</p></div>`;
+  else if (ci > 1 && c - base <= 3 && cyc(ci - 1).over) {
+    const r = cyc(ci - 1), ok = H.filter((h) => r[h].done >= NEED), bad = H.map((h, i) => [h, nm[i]]).filter(([h]) => r[h].done < NEED);
+    cards += `<div class="card"><h2>${ci - 1}-aylana yakuni: 4 odatdan ${ok.length} tasi o'tdi</h2><p>${bad.length ? `${bad.map(([h, x]) => `${esc(x)} ${r[h].done}/21`).join(', ')}. Shu aylanada uni kichraytiring yoki vaqtini almashtiring.` : `Hammasi kamida ${NEED} kun. Xohlasangiz, turish vaqtini 30 daqiqa oldinga suring.`}</p><button class="btn sun" data-a="go|profil">Sozlash</button></div>`;
+  }
+  const w = Math.floor(c / 7);
+  if (w && !P.rate[w]) cards += `<div class="card"><h2>${w}-hafta savoli: o'ylamasdan qilyapmanmi?</h2><p style="font-size:14px">1: o'zimni majburlayman. 5: o'z-o'zidan bo'ladi.</p>${H.map((h, i) => `<div><div style="margin-bottom:6px">${esc(nm[i])}</div><div class="rate">${[1, 2, 3, 4, 5].map((v) => `<button id="r-${h}${v}" data-a="rate|${h}|${v}|${w}" aria-pressed="${rateTmp[h] === v}" aria-label="${esc(nm[i])}: ${v}">${v}</button>`).join('')}</div></div>`).join('')}</div>`;
+  return view(
+    `<div class="row"><b>${week(today())}, ${nice(today())}</b><b>${t.ball} ball</b></div>${dial(c - base, marks)}<div class="row" style="align-items:flex-end"><h1>${c}-kun</h1><p style="font-size:14px;text-align:end;line-height:1.35">1-daraja, ${ci}-aylana<br>${t.full} ta to'liq kun</p></div>`,
+    `${yOk && (yMiss || viewY) ? `<div style="background:var(--pale);border-radius:14px;padding:12px 16px"><p>${viewY ? `Kechagi kun: ${nice(k)}` : `Kechadan ${yMiss} ta odat belgilanmagan. Soat 12:00 gacha ochiq.`}</p><button class="link" id="yb" data-a="yest">${viewY ? 'Bugunga qaytish' : "Kechani to'ldirish"}</button></div>` : ''}
+    <section><div class="row"><h2>${viewY ? 'Kechagi' : 'Bugungi'} odatlar</h2><b>${cnt} / 4</b></div>${H.map(item).join('')}</section>${cards}`);
+}
+
+/* ---- Yo'l ---- */
+function vYol() {
+  const c = cur(), pc = passed(), last = Math.max(LEVEL, cycOf(Math.max(1, c))), nm = names();
+  const bars = Array.from({ length: last }, (_, i) => `<div class="bar"><i style="width:${Math.max(0, Math.min(100, ((Math.max(0, c) - i * CYC) / CYC) * 100)).toFixed(0)}%"></i></div>`).join('');
+  const slabs = LEVELS.slice(1).map((l, i) => `<div class="slab" style="width:${94 - i * 7}%;${i === 0 ? 'background:#fff' : ''}"><b>${i + 2}. ${l[0]}</b><p>${l[1]}</p></div>`).reverse().join('');
+  const rows = Array.from({ length: last }, (_, i) => { const r = cyc(i + 1), begun = c > i * CYC; return `<div style="border-bottom:1px solid var(--line);padding:12px 0"><div class="row"><b>${i + 1}-aylana</b><span class="small">${nice(addDays(P.start, i * CYC))} – ${nice(addDays(P.start, i * CYC + 20))}</span></div>${begun ? `<p class="small">${H.map((h, j) => `${esc(nm[j])}: <b style="color:var(--ink)">${r[h].done}</b>`).join(' · ')}</p>` : '<p class="small">Hali boshlanmagan</p>'}</div>`; }).join('');
+  return view(`<h1>Yo'l</h1><p>Poydevordan yuqoriga. Har daraja 63 kun.</p><div style="display:flex;flex-direction:column;gap:5px">${slabs}<div class="card" style="border-radius:4px"><div class="row"><h2>1. ${LEVELS[0][0]}</h2><b style="color:var(--sun);font-size:14px">${pc ? 'Yakunlandi' : 'Shu yerdasiz'}</b></div><p style="font-size:14px">${LEVELS[0][1]}</p><div style="display:grid;grid-template-columns:repeat(${last},minmax(0,1fr));gap:6px">${bars}</div><p style="font-size:14px">${c < 1 ? `${nice(P.start)}da boshlanadi` : `${c}-kun, ${cycOf(c)}-aylana`}</p></div></div>`,
+    `<section><h2>Aylanalar</h2>${rows}</section>
+    <section style="display:flex;flex-direction:column;gap:12px"><h2>1-daraja qoidalari</h2><ol class="rules"><li>Har kuni 4 ta odat. Og'ir kunda kichik varianti ham kun hisobiga to'liq o'tadi.</li><li>Reja va sarhisob yozilganda o'zi belgilanadi. Turish va o'z odatingizni o'zingiz bosasiz.</li><li>Kechagi kunni bugun 12:00 gacha to'ldirsa bo'ladi, keyin u yopiladi.</li><li>Har odatga bir aylanada ${SPARE} ta zaxira kun bor.</li><li>Har odat 10 ball, to'rttasi ham bajarilgan kun yana 10. Ball kamaymaydi.</li><li>2-darajaga o'tish: 3-aylanada har bir odat kamida ${NEED}/21 kun. Yetmasa, yana 21 kun qo'shiladi, daraja yo'qolmaydi.</li><li>Turish vaqti va o'z odatingiz aylana boshida o'zgartiriladi. Ramazonda turish vaqtini o'rtada ham almashtirish mumkin.</li><li>Bajarilmagan odat bo'sh qoladi. Zaxira shu kunlar uchun.</li></ol></section>`);
+}
+
+/* ---- Natija ---- */
+function report() {
+  const c = cur(), w = Math.max(1, Math.floor((c - (closed(c - 1) ? 0 : 1)) / 7) || 1), from = (w - 1) * 7 + 1, to = Math.min(w * 7, Math.max(1, c)), nm = names();
+  const per = H.map((h) => { let x = 0; for (let n = from; n <= to; n++) if (st(dayAt(n), h)) x++; return x; }), sum = per.reduce((a, b) => a + b, 0), len = to - from + 1;
+  return { w, sum, of: len * 4, from, to, text: `Soya, 1-daraja, ${w}-hafta (${nice(addDays(P.start, from - 1))} – ${nice(addDays(P.start, to - 1))})\n${sum}/${len * 4} bajarildi\n${nm.map((x, i) => `${x}: ${per[i]}/${len}`).join('\n')}\nJami ball: ${totals().ball}` };
+}
+function vNatija() {
+  const c = cur();
+  if (c < 1) return view("<h1>Natija</h1><p>Birinchi belgidan keyin shu yerda ko'rinadi.</p>", '<p>Har odat bo\'yicha 21 kunlik chiziq, qolgan zaxira kunlari, haftalik baholar va sarhisoblaringiz shu sahifada yig\'iladi.</p>');
+  const max = cycOf(c), sel = Math.min(cycSel || max, max), r = cyc(sel), nm = names(), t = totals(), pct = t.of ? Math.round((t.done / t.of) * 100) : 0;
+  const worst = H.map((h, i) => [r[h].miss, nm[i], r[h].left, h]).sort((a, b) => b[0] - a[0])[0];
+  const rw = Object.keys(P.rate).map(Number).sort((a, b) => b - a)[0], rep = report();
+  const notes = Object.keys(P.days).filter((k) => words(P.days[k].n)).sort().reverse().slice(0, 14);
+  return view(`<h1 style="font-size:20px;letter-spacing:0">Natija</h1>${t.of ? `<div style="font-size:72px;line-height:.9;font-weight:800;letter-spacing:-.03em">${pct}%</div><p>${t.of / 4} ta yopilgan kunda ${t.of} imkondan ${t.done} tasi bajarildi.</p>` : '<p style="font-size:24px;font-weight:700;line-height:1.25">Birinchi kun yopilgach foiz chiqadi.</p>'}<div class="nums"><div><b>${t.ball}</b>ball</div><div><b>${t.full}</b>to'liq kun</div><div><b>${c}</b>kun</div></div>`,
+    `<section style="display:flex;flex-direction:column;gap:16px"><div class="row"><h2>${sel}-aylana</h2>${max > 1 ? `<div class="chips">${Array.from({ length: max }, (_, i) => `<button id="c-${i + 1}" data-a="cyc|${i + 1}" ${i + 1 === sel ? 'style="background:var(--ink);color:#fff"' : ''}>${i + 1}</button>`).join('')}</div>` : ''}</div>
+    ${H.map((h, i) => `<div style="display:flex;flex-direction:column;gap:6px"><div class="row"><b style="font-weight:600;overflow-wrap:anywhere">${esc(nm[i])}</b><b>${r[h].done} / 21</b></div><div class="strip" role="img" aria-label="${esc(nm[i])}: ${r[h].done} kun bajarildi, ${r[h].miss} kun o'tkazildi">${r[h].cells.map((x) => `<i class="${x}"></i>`).join('')}</div><span class="small" ${r[h].miss >= 3 ? 'style="color:var(--red);font-weight:600"' : ''}>${r[h].miss > SPARE ? `Zaxira tugagan, ${r[h].miss} kun o'tkazildi` : `Zaxira: ${SPARE} kundan ${r[h].left} tasi qoldi`}</span></div>`).join('')}
+    <p class="small">To'q katak: bajarildi. Yarim: kichik varianti. Sariq: o'tkazildi.</p></section>
+    ${worst[0] >= 2 ? `<div class="card"><p>Eng ko'p o'tkazilgani: ${esc(worst[1])}, ${worst[0]} kun. ${worst[3] === 'w' ? "Avval yotish vaqtini 30 daqiqa oldinga suring." : worst[3] === 'o' ? "Uni boshqa ishga bog'lab ko'ring yoki kichik variantidan boshlang." : "Eslatmani telefon uyg'otkichiga qo'ying va 1 qator bilan cheklaning."}</p></div>` : ''}
+    ${rw ? `<section><h2>O'ylamasdan qilyapmanmi?</h2><p class="small">${rw}-hafta, 5 balldan</p><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px">${H.map((h, i) => `<div><b style="font-size:28px;line-height:1.1;font-weight:800">${P.rate[rw][h]}</b><div class="small">${['Turish', 'Reja', "O'z odatim", 'Sarhisob'][i]}</div></div>`).join('')}</div></section>` : ''}
+    <section style="display:flex;flex-direction:column;gap:12px"><h2>${rep.w}-hafta hisoboti</h2><p style="white-space:pre-line;background:var(--pale);border-radius:14px;padding:14px 16px;overflow-wrap:anywhere">${esc(rep.text)}</p><button class="btn" id="cp" data-a="copy">Hisobotdan nusxa olish</button>${CLOUD ? `<a class="btn ghost" target="_blank" rel="noopener" href="https://t.me/share/url?url=${encodeURIComponent(location.origin + location.pathname)}&text=${encodeURIComponent(rep.text)}">Telegramga ulashish</a>` : ''}</section>
+    ${notes.length ? `<section><h2>Sarhisoblarim</h2>${notes.map((k) => `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><span class="small">${nice(k)}</span><p style="overflow-wrap:anywhere">${esc(P.days[k].n)}</p></div>`).join('')}</section>` : ''}`);
+}
+
+/* ---- Jamoa ---- */
+function vJamoa() {
+  const mine = { name: P.name, day: today(), s: H.map((h) => st(P.days[today()], h)), start: P.start, me: 1 };
+  const list = CLOUD && !demo ? board || [] : [mine], act = list.filter((m) => m.day === today() && (m.s || []).some(Boolean)).length;
+  const row = (m) => { const t = m.day === today(), n = Math.round((utc(today()) - utc(m.start)) / 864e5) + 1; return `<div class="mate"><span class="n">${esc(m.name)}${m.me ? ' (siz)' : ''}</span><span class="small">${n < 1 ? nice(m.start) + 'da' : n + '-kun'}</span><span class="dots" role="img" aria-label="Bugun ${t ? (m.s || []).filter(Boolean).length : 0} / 4">${[0, 1, 2, 3].map((i) => `<i class="${t && (m.s || [])[i] ? 'f' : ''}"></i>`).join('')}</span></div>`; };
+  return view(`<h1>Jamoa</h1><div class="nums" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><b>${list.length}</b>qatnashchi</div><div><b>${act}</b>bugun belgilagan</div></div><p>O'rin va reyting yo'q. Kim bugun yo'lda ekani ko'rinadi.</p>`,
+    `<section><h2>Bugun</h2>${CLOUD && !demo && !board ? '<p class="small">Yuklanmoqda</p>' : list.map(row).join('') || '<p>Hali hech kim qo\'shilmagan.</p>'}</section>${CLOUD ? '' : '<p class="small">Hozir sayt sinov rejimida, shuning uchun faqat siz ko\'rinasiz. Baza ulangach, kanaldan qo\'shilganlar shu ro\'yxatda chiqadi.</p>'}<p class="small">Boshqalar faqat ismingiz, kuningiz va bugungi 4 ta belgini ko'radi. Reja va sarhisob matnlari ko'rinmaydi. ${P.share ? '' : "Siz hozir ro'yxatda ko'rinmaysiz, buni profilda yoqish mumkin."}</p>`);
+}
+function loadBoard(force) {
+  if (!CLOUD || demo || !user || (!force && Date.now() - boardAt < 12e4)) return;
+  boardAt = Date.now();
+  db.collection('board').orderBy('name').limit(200).get().then((q) => { board = q.docs.map((d) => ({ ...d.data(), me: d.id === user.uid })); if (tab === 'jamoa') render(); }).catch(() => { board = board || []; toast("Jamoa ro'yxati ochilmadi."); render(); });
+}
+
+/* ---- Profil ---- */
+const OWN = ['10 daqiqa yurish', "10 bet kitob o'qish", "10 ta inglizcha so'z", '5 daqiqa sukut'], CUE = ['Nonushtadan keyin', 'Tushlikdan keyin', 'Uyga qaytgach', 'Kechki ovqatdan keyin'];
+const field = (id, label, val, extra = '', note = '') => `<label class="field"><span>${label}</span><input id="${id}" value="${esc(val)}" ${extra}>${note ? `<span class="small" style="font-weight:400">${note}</span>` : ''}</label>`;
+const chips = (id, a) => `<div class="chips">${a.map((x) => `<button type="button" data-a="fill|${id}|${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+const habitFields = (o, wake) => field('f-wake', 'Turish vaqti', wake, 'type="time" required', "Hozirgi haqiqiy vaqtingizdan ko'pi bilan 30 daqiqa oldin.") +
+  `<div class="field">${field('f-own', "O'zingiz tanlagan odat", o.name, 'required maxlength="60" autocomplete="off"', '10 daqiqagacha, bajarilgani aniq ko\'rinadigan ish.')}${chips('f-own', OWN)}</div><div class="field">${field('f-cue', 'Nimadan keyin?', o.cue, 'required maxlength="60" autocomplete="off"')}${chips('f-cue', CUE)}</div>` + field('f-small', "Og'ir kunda eng kichigi", o.small, 'required maxlength="60" autocomplete="off"');
+const shareBox = (on) => `<label class="opt"><input type="checkbox" id="f-share" ${on ? 'checked' : ''}><span>Jamoada ismim va kunlik belgilarim ko'rinsin. Yozuvlarim ko'rinmaydi.</span></label>`;
+function vProfil() {
+  const t = totals();
+  return view(`<h1>${esc(P.name)}</h1><p>${nice(P.start)}, ${P.start.slice(0, 4)}-yildan. 1-daraja, ${LEVELS[0][0]}.</p><div class="nums"><div><b>1</b>daraja</div><div><b>${t.ball}</b>ball</div><div><b>${t.full}</b>to'liq kun</div></div>${P.why ? `<div><p style="font-size:14px">Nega boshladim</p><p style="font-size:20px;line-height:1.35;font-weight:600;overflow-wrap:anywhere">${esc(P.why)}</p></div>` : ''}`,
+    `<form id="f-prof" style="display:flex;flex-direction:column;gap:20px"><h2>Sozlash</h2>${field('f-name', 'Ism', P.name, 'required maxlength="40" autocomplete="name"')}${field('f-why', 'Nega boshladim', P.why || '', 'maxlength="140" autocomplete="off"', "Qiyin kunda o'zingizga eslatma.")}${habitFields(P.own, P.wake)}${shareBox(P.share)}<button class="btn">Saqlash</button></form>
+    <section><h2>Ma'lumot</h2><p class="small">${CLOUD ? `${esc(user?.email || '')} orqali kirilgan. Matnlaringiz boshqa qatnashchilarga ko'rinmaydi, lekin bazani yurituvchi texnik jihatdan ko'ra oladi.` : 'Sinov rejimi: hammasi faqat shu brauzerda saqlanadi.'}</p><div style="display:flex;flex-wrap:wrap;gap:4px 24px"><button class="link" data-a="backup">Zaxira nusxa</button><button class="link" data-a="reset">Yangidan boshlash</button>${CLOUD ? '<button class="link" data-a="out">Chiqish</button>' : ''}</div></section>`);
+}
+
+/* ---- Kirish va boshlash ---- */
+function vAuth() {
+  const n = authMode === 'new';
+  return view(`<h1>Soya</h1>${dial(8, [4, 4, 3, 4, 4, 4, 3])}<p>63 kun, kuniga 4 ta kichik odat. 1-daraja shu yerdan boshlanadi.</p>`,
+    `<form id="f-auth" style="display:flex;flex-direction:column;gap:18px"><h2>${n ? "Ro'yxatdan o'tish" : 'Kirish'}</h2>${field('f-mail', 'Email', '', 'type="email" required autocomplete="email"')}${field('f-pass', 'Parol', '', `type="password" required minlength="6" autocomplete="${n ? 'new' : 'current'}-password"`, n ? 'Kamida 6 belgi. Boshqa saytdagi parolingizni ishlatmang.' : '')}${msg ? `<p class="err" role="alert">${esc(msg)}</p>` : ''}<button class="btn">${n ? "Ro'yxatdan o'tish" : 'Kirish'}</button></form><div style="display:flex;flex-wrap:wrap;gap:0 24px"><button class="link" data-a="mode">${n ? 'Hisobim bor, kirish' : "Yangi hisob ochish"}</button>${n ? '' : '<button class="link" data-a="forgot">Parolni unutdim</button>'}<button class="link" data-a="demo">Namunani ko'rish</button></div>`);
+}
+function vStart() {
+  const t = today(), wd = new Date().getDay(), mon = addDays(t, ((8 - wd) % 7) || 7), o = [[addDays(t, 1), 'Ertaga'], [mon, ''], [addDays(mon, 7), ''], [t, 'Bugun']].filter((x, i, a) => a.findIndex((y) => y[0] === x[0]) === i);
+  return view(`<h1>Soya</h1>${dial(8, [4, 4, 3, 4, 4, 4, 3])}<p>63 kun, kuniga 4 ta kichik odat: bir vaqtda turish, 3 ta ish rejasi, o'zingiz tanlagan odat va kun sarhisobi.</p>${CLOUD ? '' : '<div><button class="link" data-a="demo">Avval namunani ko\'rish</button></div>'}`,
+    `<form id="f-start" style="display:flex;flex-direction:column;gap:22px"><h2>1-darajani boshlash</h2>${field('f-name', 'Ismingiz', '', 'required maxlength="40" autocomplete="name"')}${habitFields({ name: '', cue: '', small: '2 daqiqa' }, '07:00')}<fieldset style="border:0;padding:0;margin:0"><legend class="lab" style="padding:0">Qachon boshlaysiz?</legend>${o.map(([k, l]) => `<label class="opt"><input type="radio" name="start" id="s-${k}" value="${k}" ${k === mon ? 'checked' : ''}><span>${l || week(k)}, ${nice(k)}</span></label>`).join('')}</fieldset>${shareBox(true)}<button class="btn">Boshlash</button></form>`);
+}
+
+/* ---- namuna ---- */
+function demoP() {
+  const start = addDays(today(), -11), D = ['11011011111', '11111111111', '10111101101', '11101111111'], days = {};
+  const N = ["Reja yozganim uchun darsni kechiktirmadim. Ertaga telefonni oshxonada qoldiraman.", "Yurishga chiqmadim, yomg'ir edi. Ertaga zinadan chiqib tushaman.", "Uchta ishning ikkitasi bitdi, uchinchisi katta ekan."];
+  for (let i = 0; i < 11; i++) days[addDays(start, i)] = { w: +D[0][i] * (i === 7 ? 1 : 2), p: ["Hisobotni yakunlash", "Ingliz tili darsi", "Kitob, 10 bet"], pd: [true, i % 2 === 0, true], o: +D[2][i] * (i === 4 ? 1 : 2), n: D[3][i] === '1' ? N[i % 3] : '' };
+  days[today()] = { w: 2, o: 0, p: ["Jadvalni tasdiqlash", "Ota-onalarga javob yozish", "Kitob, 10 bet"], pd: [true, false, false], n: '' };
+  return { name: 'Namuna', why: "Kunimni telefon emas, o'zim boshqarishim uchun.", start, wake: '06:30', own: { name: '10 daqiqa yurish', cue: 'Tushlikdan keyin', small: '2 daqiqa' }, share: true, days, rate: { 1: { w: 2, p: 4, o: 2, n: 3 } } };
+}
+
+/* ---- chizish ---- */
+const TABS = [['bugun', 'Bugun', '<path d="M5 17a7 7 0 0 1 14 0Z"/><path d="M2 17H22M12 3V6M4 7L6 9M20 7L18 9"/>', vBugun], ['yol', "Yo'l", '<path d="M3 20H21V15H3ZM3 15H16V10H3ZM3 10H11V5H3Z"/>', vYol], ['natija', 'Natija', '<path d="M4 20V12H8V20ZM10 20V5H14V20ZM16 20V9H20V20Z"/>', vNatija], ['jamoa', 'Jamoa', '<circle cx="8" cy="9" r="3.5"/><circle cx="17" cy="10" r="2.5"/><path d="M2 20a6 6 0 0 1 12 0ZM16 20H22a5 5 0 0 0-7-4.5"/>', vJamoa], ['profil', 'Profil', '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0Z"/>', vProfil]];
+let shown = '';
+function render() {
+  const v = $('view'), y = v.scrollTop, id = document.activeElement?.id;
+  const key = !ready ? 'load' : !P ? (CLOUD && !user ? 'auth' : 'start') : tab;
+  if (key === 'load') return;
+  v.innerHTML = key === 'auth' ? vAuth() : key === 'start' ? vStart() : TABS.find((t) => t[0] === tab)[3]();
+  $('top').innerHTML = demo ? '<div class="demo"><span>Namuna: yozuvlar saqlanmaydi</span><button class="link" data-a="undemo">Yopish</button></div>' : '';
+  const nav = $('nav'); nav.hidden = !P;
+  nav.style.display = P ? '' : 'none';
+  nav.innerHTML = TABS.map((t) => `<button id="n-${t[0]}" data-a="go|${t[0]}" ${t[0] === tab ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${t[2]}</svg>${t[1]}</button>`).join('');
+  v.scrollTop = shown === key ? y : 0; shown = key;
+  if (id && $(id)) $(id).focus({ preventScroll: true });
+}
+let tt; function toast(s) { const t = $('toast'); t.textContent = s; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => (t.hidden = true), 3200); }
+function copy(s, ok) { const f = () => { $('dlg').innerHTML = `<form method="dialog"><h2>Nusxa olish</h2><p class="small">Matnni belgilab, nusxa oling.</p><div class="field"><textarea rows="8" readonly id="cpt">${esc(s)}</textarea></div><button class="btn">Yopish</button></form>`; $('dlg').showModal(); $('cpt').select(); }; try { navigator.clipboard.writeText(s).then(() => toast(ok), f); } catch { f(); } }
+
+const ACT = {
+  go(t) { tab = t; viewY = false; try { history.replaceState(null, '', '#' + t); } catch {} if (t === 'jamoa') loadBoard(); render(); },
+  mark(h, k) { const s = st(P.days[k], h); setDay(k, { [h]: s ? 0 : 2 }); },
+  small(h, k) { const s = st(P.days[k], h); setDay(k, { [h]: s === 1 ? 0 : 1 }); },
+  yest() { viewY = !viewY; render(); },
+  cyc(c) { cycSel = +c; render(); },
+  rate(h, v, w) { rateTmp[h] = +v; if (H.every((x) => rateTmp[x])) { P.rate[w] = { ...rateTmp }; rateTmp = {}; save(); toast('Baholar saqlandi'); } render(); },
+  sheet(h, k) {
+    const d = dayFor(k), g = $('dlg');
+    g.innerHTML = h === 'p' ? `<form id="f-plan" data-k="${k}"><h2>${viewY ? nice(k) : 'Bugun'}: 3 ta asosiy ish</h2>${[0, 1, 2].map((i) => `<label class="field"><span>${i + 1}-ish</span><input id="p-${i}" maxlength="120" autocomplete="off" value="${esc(d.p[i])}"></label>`).join('')}<p class="small">Og'ir kunda bittasi ham yetadi.</p><button class="btn">Saqlash</button><button type="button" class="btn ghost" data-a="close">Yopish</button></form>`
+      : `<form id="f-note" data-k="${k}"><h2>Kun sarhisobi</h2><label class="field"><span>Bugun nima ishladi, ertaga nimani o'zgartiraman?</span><textarea id="note" rows="4" maxlength="500">${esc(d.n)}</textarea></label><p class="small">Bitta gap yetadi. Og'ir kunda 1–2 so'z ham hisobga o'tadi.</p><button class="btn">Saqlash</button><button type="button" class="btn ghost" data-a="close">Yopish</button></form>`;
+    g.showModal();
+  },
+  close() { $('dlg').close(); },
+  fill(id, v) { $(id).value = v; $(id).focus(); },
+  copy() { copy(report().text, 'Hisobotdan nusxa olindi'); },
+  backup() { copy(JSON.stringify(P), 'Zaxira nusxa olindi'); },
+  reset() { $('dlg').innerHTML = `<form method="dialog"><h2>Yangidan boshlaysizmi?</h2><p>Barcha belgilar, ball va sarhisoblar o'chadi. Buni qaytarib bo'lmaydi.</p><button type="button" class="btn" data-a="wipe">Ha, o'chirib boshlash</button><button class="btn ghost">Yo'q, qolsin</button></form>`; $('dlg').showModal(); },
+  wipe() {
+    $('dlg').close(); tab = 'bugun';
+    if (demo) { ACT.undemo(); return; }
+    if (CLOUD) { db.doc('users/' + user.uid).delete(); db.doc('board/' + user.uid).delete(); } else try { localStorage.removeItem(KEY); } catch {}
+    P = null; render();
+  },
+  demo() { demo = true; P = demoP(); tab = 'bugun'; render(); },
+  undemo() { demo = false; rateTmp = {}; P = CLOUD ? null : readLocal(); tab = 'bugun'; render(); },
+  mode() { authMode = authMode === 'new' ? 'in' : 'new'; msg = ''; render(); },
+  forgot() { const m = $('f-mail').value.trim(); if (!m) { toast('Avval emailni yozing'); return; } auth.sendPasswordResetEmail(m).then(() => toast('Emailingizga havola yuborildi'), () => toast("Yuborilmadi. Emailni tekshiring.")); },
+  out() { tab = 'bugun'; cycSel = 0; auth.signOut(); }
+};
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (!b) return; const [a, ...x] = b.dataset.a.split('|'); ACT[a]?.(...x); });
+document.addEventListener('change', (e) => { const j = e.target.dataset?.pd; if (j == null) return; const k = e.target.dataset.k, pd = [...dayFor(k).pd]; pd[j] = e.target.checked; setDay(k, { pd }); });
+const ERR = { 'auth/email-already-in-use': "Bu email ro'yxatdan o'tgan. \"Hisobim bor\" tugmasini bosing.", 'auth/invalid-credential': "Email yoki parol noto'g'ri.", 'auth/wrong-password': "Email yoki parol noto'g'ri.", 'auth/user-not-found': "Email yoki parol noto'g'ri.", 'auth/weak-password': 'Parol kamida 6 belgi bo\'lsin.', 'auth/invalid-email': "Email noto'g'ri yozilgan.", 'auth/too-many-requests': "Urinishlar ko'p bo'ldi. Birozdan keyin qayta kiring.", 'auth/network-request-failed': "Internet yo'q. Ulanishni tekshiring." };
+document.addEventListener('submit', (e) => {
+  const f = e.target, v = (id) => $(id).value.trim(); if (f.method === 'dialog') return; e.preventDefault();
+  if (f.id === 'f-plan') { const p = [0, 1, 2].map((i) => v('p-' + i)); $('dlg').close(); setDay(f.dataset.k, { p }); }
+  if (f.id === 'f-note') { const n = v('note'); $('dlg').close(); setDay(f.dataset.k, { n }); }
+  if (f.id === 'f-start' || f.id === 'f-prof') {
+    for (const id of ['f-name', 'f-own', 'f-cue', 'f-small']) if (!v(id)) { $(id).focus(); toast("Bo'sh qatorni to'ldiring"); return; }
+    const own = { name: v('f-own'), cue: v('f-cue'), small: v('f-small') }, base = { name: v('f-name'), wake: v('f-wake') || '07:00', own, share: $('f-share').checked };
+    if (f.id === 'f-start') { P = { ...base, why: '', start: f.elements.start.value, days: {}, rate: {} }; tab = 'bugun'; } else { Object.assign(P, base, { why: v('f-why') }); toast('Saqlandi'); }
+    save(); render();
+  }
+  if (f.id === 'f-auth') { const b = f.querySelector('.btn'); b.disabled = true; msg = ''; (authMode === 'new' ? auth.createUserWithEmailAndPassword(v('f-mail'), $('f-pass').value) : auth.signInWithEmailAndPassword(v('f-mail'), $('f-pass').value)).catch((x) => { const m = v('f-mail'); msg = ERR[x.code] || "Kirib bo'lmadi. Qayta urinib ko'ring."; render(); $('f-mail').value = m; }); }
+});
+
+/* ---- ishga tushirish ---- */
+let stamp = '';
+const tick = () => { const s = today() + (new Date().getHours() >= 12); if (stamp && s !== stamp && !$('dlg').open && P && tab !== 'profil') render(); stamp = s; };
+setInterval(tick, 3e4); document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); }); tick();
+const fromHash = () => { const h = location.hash.slice(1); if (TABS.some((t) => t[0] === h)) tab = h; };
+addEventListener('hashchange', () => { fromHash(); render(); }); fromHash();
+
+if (!CLOUD) { P = readLocal(); render(); }
+else {
+  const load = (f) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = `https://www.gstatic.com/firebasejs/${FBV}/firebase-${f}-compat.js`; s.onload = ok; s.onerror = no; document.head.append(s); });
+  load('app').then(() => Promise.all([load('auth'), load('firestore')])).then(() => {
+    firebase.initializeApp(FIREBASE); auth = firebase.auth(); db = firebase.firestore();
+    db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+    auth.onAuthStateChanged((u) => {
+      unsub?.(); unsub = null; user = u; P = null; demo = false; board = null; boardAt = 0;
+      if (!u) { ready = true; render(); return; }
+      unsub = db.doc('users/' + u.uid).onSnapshot((s) => {
+        ready = true; if (demo || s.metadata.hasPendingWrites) return;
+        if (!s.exists && s.metadata.fromCache) return;
+        P = s.exists ? { days: {}, rate: {}, ...s.data() } : null;
+        if (!$('dlg').open && !(shown === 'profil' && tab === 'profil') && !(shown === 'start' && !P)) render();
+        if (tab === 'jamoa') loadBoard();
+      }, () => { ready = true; toast("Ma'lumot ochilmadi. Sahifani yangilang."); });
+    });
+  }).catch(() => { $('view').innerHTML = view("<h1>Soya</h1>", "<p>Sayt bazaga ulana olmadi. Internetni tekshirib, sahifani yangilang.</p>"); });
+}
+}
+</script>
+</body>
+</html>
